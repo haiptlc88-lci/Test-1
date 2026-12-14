@@ -1,0 +1,17 @@
+name: Build Windows
+on: [push, workflow_dispatch]
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: flutter create . --platforms=windows --project-name kho_game
+      - run: flutter pub add file_selector path_provider
+      - run: flutter build windows --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kho_game_windows
+          path: build/windows/x64/runner/Release
