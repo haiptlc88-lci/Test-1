@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'package:desktop_drop/desktop_drop.dart';
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
@@ -75,11 +76,20 @@ class _LibraryState extends State<Library> {
 
   Future<void> addGames() async {
     final files = await openFiles(acceptedTypeGroups: [jarType]);
-    for (final f in files) {
+    await importGames([for (final f in files) f.path]);
+  }
+
+  // Dùng chung cho nút "Thêm game" và kéo thả
+  Future<void> importGames(List<String> paths) async {
+    final jars = paths.where((p) => p.toLowerCase().endsWith('.jar'));
+    if (paths.isNotEmpty && jars.isEmpty) {
+      message('Chỉ thêm được file .jar. Nếu là file .zip, hãy giải nén trước.');
+    }
+    for (final path in jars) {
       try {
-        await File(f.path).copy('${home.path}/games/${nameOf(f.path)}');
+        await File(path).copy('${home.path}/games/${nameOf(path)}');
       } catch (_) {
-        message('Không thêm được ${nameOf(f.path)}.');
+        message('Không thêm được ${nameOf(path)}.');
       }
     }
     refresh();
@@ -132,7 +142,11 @@ class _LibraryState extends State<Library> {
     final shown = games
         .where((g) => nameOf(g).toLowerCase().contains(query.toLowerCase()))
         .toList();
-    return Scaffold(
+    return DropTarget(
+      onDragDone: (drop) {
+        if (ready) importGames([for (final f in drop.files) f.path]);
+      },
+      child: Scaffold(
       appBar: AppBar(
         title: const Text('Kho Game Java'),
         actions: [
@@ -160,7 +174,7 @@ class _LibraryState extends State<Library> {
           child: shown.isEmpty
               ? Center(
                   child: Text(games.isEmpty
-                      ? 'Chưa có game. Bấm "Thêm game" và chọn file .jar.'
+                      ? 'Chưa có game. Kéo file .jar vào đây hoặc bấm "Thêm game".'
                       : 'Không có game nào khớp.'))
               : ListView(children: [
                   for (final g in shown)
@@ -176,6 +190,7 @@ class _LibraryState extends State<Library> {
                 ]),
         ),
       ]),
+    ),
     );
   }
 }
