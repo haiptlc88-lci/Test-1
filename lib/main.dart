@@ -95,6 +95,16 @@ class _LibraryState extends State<Library> {
     refresh();
   }
 
+  // Kéo đúng 1 game thì chạy luôn
+  Future<void> dropGames(List<String> paths) async {
+    await importGames(paths);
+    if (paths.length != 1) return;
+    final copy = '${home.path}/games/${nameOf(paths.first)}';
+    if (copy.toLowerCase().endsWith('.jar') && File(copy).existsSync()) {
+      await play(copy);
+    }
+  }
+
   Future<void> play(String game) async {
     if (core == null || !File(core!).existsSync()) {
       message('Hãy chọn lõi giả lập (nút bánh răng) trước.');
@@ -144,7 +154,7 @@ class _LibraryState extends State<Library> {
         .toList();
     return DropTarget(
       onDragDone: (drop) {
-        if (ready) importGames([for (final f in drop.files) f.path]);
+        if (ready) dropGames([for (final f in drop.files) f.path]);
       },
       child: Scaffold(
       appBar: AppBar(
