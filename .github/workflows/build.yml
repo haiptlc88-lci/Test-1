@@ -10,7 +10,7 @@ jobs:
           distribution: temurin
           java-version: '8'
       - run: git clone --depth 1 --branch 1.53 https://github.com/TASEmulators/freej2me-plus fj
-      - run: cd fj && python3 ../patch.py && ant -noinput
+      - run: cd fj && python3 ../patch.py && ant -noinput -Dsource.version=8 -Dtarget.version=8
       - uses: actions/upload-artifact@v4
         with:
           name: core
