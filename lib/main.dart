@@ -116,9 +116,17 @@ class _LibraryState extends State<Library> {
     }
     try {
       // Game được lưu tiến trình ngay trong thư mục "home"
+      // Dùng Java đóng sẵn cạnh file .exe, không có thì dùng Java trên máy
+      final java = File(
+          '${File(Platform.resolvedExecutable).parent.path}/jre/bin/javaw.exe');
       await Process.start(
-        'javaw',
-        ['-jar', core!, Uri.file(game).toString()],
+        java.existsSync() ? java.path : 'javaw',
+        [
+          '-Dfile.encoding=ISO_8859_1',
+          '-jar',
+          core!,
+          Uri.file(game).toString()
+        ],
         workingDirectory: home.path,
         mode: ProcessStartMode.detached,
       );
