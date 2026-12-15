@@ -30,6 +30,11 @@ jobs:
         with:
           name: core
           path: build/windows/x64/runner/Release/core
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: jlink --add-modules java.se,jdk.unsupported,jdk.crypto.ec --strip-debug --no-header-files --no-man-pages --output build/windows/x64/runner/Release/jre
       - uses: actions/upload-artifact@v4
         with:
           name: kho_game_windows
