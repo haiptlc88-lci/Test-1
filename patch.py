@@ -33,7 +33,7 @@ add_after('protected void releaseKey(', '''
             if(held != null) { MobilePlatform.keyReleased(held); return; }
 ''')
 i = s.index('protected void pressKey(')
-s = s[:i] + '''private boolean typing = false;
+s = s[:i] + '''private boolean typing = true;
     private final java.util.Map<Integer, Integer> typed = new java.util.HashMap<Integer, Integer>();
 
     ''' + s[i:]
