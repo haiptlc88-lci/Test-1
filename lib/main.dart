@@ -45,6 +45,10 @@ class _LibraryState extends State<Library> {
     } catch (_) {
       message('Không đọc được cài đặt, hãy chọn lại lõi giả lập.');
     }
+    // Ưu tiên lõi được đóng gói sẵn cạnh file .exe
+    final bundled = File(
+        '${File(Platform.resolvedExecutable).parent.path}/core/freej2me_plus.jar');
+    if (bundled.existsSync()) core = bundled.path;
     refresh();
   }
 
